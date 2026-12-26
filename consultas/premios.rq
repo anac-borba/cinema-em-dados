@@ -1,0 +1,36 @@
+SELECT ?quem ?obra ?premio ?nome ?resultado ?ano WHERE {
+  VALUES ?nome {
+    "Academy Award for Best Cinematography"@en
+    "Academy Award for Best Cinematography, Black-and-White"@en
+    "Academy Award for Best Cinematography, Color"@en
+    "Academy Award for Best Visual Effects"@en
+    "Academy Award for Best Special Effects"@en
+    "BAFTA Award for Best Cinematography"@en
+    "BAFTA Award for Best Special Visual Effects"@en
+    "BAFTA Award for Best Visual Effects"@en
+    "César Award for Best Cinematography"@en
+    "César Award for Best Visual Effects"@en
+    "European Film Award for Best Cinematographer"@en
+    "European Film Award for Best Cinematography"@en
+    "European Film Award for Best Visual Effects"@en
+    "Goya Award for Best Cinematography"@en
+    "Goya Award for Best Special Effects"@en
+    "David di Donatello for Best Cinematography"@en
+    "David di Donatello for Best Visual Effects"@en
+    "Saturn Award for Best Special Effects"@en
+    "Critics' Choice Movie Award for Best Cinematography"@en
+    "Critics' Choice Movie Award for Best Visual Effects"@en
+    "Independent Spirit Award for Best Cinematography"@en
+    "Satellite Award for Best Cinematography"@en
+    "Satellite Award for Best Visual Effects"@en
+    "Los Angeles Film Critics Association Award for Best Cinematography"@en
+    "New York Film Critics Circle Award for Best Cinematographer"@en
+    "National Society of Film Critics Award for Best Cinematography"@en
+    "American Society of Cinematographers Award for Outstanding Achievement in Cinematography in Theatrical Releases"@en
+  }
+  ?premio rdfs:label ?nome .
+  { ?quem p:P166 ?x . ?x ps:P166 ?premio BIND('venceu' AS ?resultado) }
+  UNION { ?quem p:P1411 ?x . ?x ps:P1411 ?premio BIND('indicado' AS ?resultado) }
+  OPTIONAL { ?x pq:P1686 ?obra }
+  OPTIONAL { ?x pq:P585 ?d BIND(YEAR(?d) AS ?ano) }
+}

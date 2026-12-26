@@ -1,0 +1,8 @@
+__pycache__/
+montagem/
+_site/
+transformacao/target/
+transformacao/logs/
+transformacao/.user.yml
+.pytest_cache/
+.ruff_cache/

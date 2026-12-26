@@ -1,0 +1,188 @@
+version: 2
+models:
+- name: dim_filme
+  description: Filmes já lançados
+  columns:
+  - name: filme_id
+    data_type: VARCHAR
+    description: Código no Wikidata
+    data_tests:
+    - unique
+    - not_null
+  - name: titulo
+    data_type: VARCHAR
+    description: Título em português, quando existe
+  - name: ano
+    data_type: INTEGER
+    description: Ano da primeira exibição
+  - name: decada
+    data_type: INTEGER
+    description: Década
+- name: dim_pessoa
+  description: Quem dirige ou fotografa
+  columns:
+  - name: pessoa_id
+    data_type: VARCHAR
+    description: Código no Wikidata
+    data_tests:
+    - unique
+    - not_null
+  - name: nome
+    data_type: VARCHAR
+    description: Nome
+  - name: dirige
+    data_type: BOOLEAN
+    description: Dirigiu algum filme do recorte
+  - name: fotografa
+    data_type: BOOLEAN
+    description: Fotografou algum filme do recorte
+- name: dim_pais
+  description: Países de origem
+  columns:
+  - name: pais_id
+    data_type: VARCHAR
+    description: Código no Wikidata
+    data_tests:
+    - unique
+    - not_null
+  - name: pais
+    data_type: VARCHAR
+    description: Nome
+- name: dim_premio
+  description: Prêmios de fotografia e de efeitos
+  columns:
+  - name: premio_id
+    data_type: VARCHAR
+    description: Nome oficial em inglês
+    data_tests:
+    - unique
+    - not_null
+  - name: premio
+    data_type: VARCHAR
+    description: Instituição
+  - name: area
+    data_type: VARCHAR
+    description: fotografia ou efeitos
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - fotografia
+          - efeitos
+- name: ponte_credito
+  description: 'Grão: uma pessoa em uma função de um filme'
+  columns:
+  - name: filme_id
+    data_type: VARCHAR
+    description: Filme
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_filme')
+          field: filme_id
+  - name: pessoa_id
+    data_type: VARCHAR
+    description: Pessoa
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_pessoa')
+          field: pessoa_id
+  - name: papel
+    data_type: VARCHAR
+    description: direcao ou fotografia
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - direcao
+          - fotografia
+- name: ponte_filme_pais
+  description: 'Grão: um filme e um país. O peso divide o filme entre os países, para ele não contar duas vezes.'
+  columns:
+  - name: filme_id
+    data_type: VARCHAR
+    description: Filme
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_filme')
+          field: filme_id
+  - name: pais_id
+    data_type: VARCHAR
+    description: País
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_pais')
+          field: pais_id
+  - name: peso
+    data_type: DOUBLE
+    description: Parte do filme que cabe ao país
+- name: fato_indicacao
+  description: 'Grão: um filme em um prêmio, juntando o que foi declarado no filme e nas pessoas'
+  columns:
+  - name: indicacao_id
+    data_type: VARCHAR
+    description: Chave
+    data_tests:
+    - unique
+    - not_null
+  - name: filme_id
+    data_type: VARCHAR
+    description: Filme
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_filme')
+          field: filme_id
+  - name: premio_id
+    data_type: VARCHAR
+    description: Prêmio
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_premio')
+          field: premio_id
+  - name: venceu
+    data_type: BOOLEAN
+    description: Ganhou
+  - name: ano_premio
+    data_type: INTEGER
+    description: Ano declarado no Wikidata
+- name: fato_parceria
+  description: 'Grão: um diretor com um diretor de fotografia'
+  columns:
+  - name: diretor_id
+    data_type: VARCHAR
+    description: Diretor
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_pessoa')
+          field: pessoa_id
+  - name: fotografo_id
+    data_type: VARCHAR
+    description: Diretor de fotografia
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_pessoa')
+          field: pessoa_id
+  - name: filmes
+    data_type: INTEGER
+    description: Filmes juntos
+  - name: primeiro_ano
+    data_type: INTEGER
+    description: Primeiro filme
+  - name: ultimo_ano
+    data_type: INTEGER
+    description: Último filme

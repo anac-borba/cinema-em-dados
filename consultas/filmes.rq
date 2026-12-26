@@ -1,0 +1,5 @@
+SELECT ?filme ?filmeLabel ?ano ?pais ?paisLabel WHERE {
+  { SELECT ?filme (MIN(YEAR(?d)) AS ?ano) WHERE { ?filme wdt:P344 [] ; wikibase:sitelinks ?s . FILTER(?s>=20) ?filme wdt:P577 ?d } GROUP BY ?filme }
+  OPTIONAL { ?filme wdt:P495 ?pais }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language 'pt-br,pt,mul,en'. }
+}

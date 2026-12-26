@@ -1,0 +1,9 @@
+version: 2
+sources:
+  - name: bronze
+    schema: bronze
+    tables:
+      - {name: filmes, description: Um filme e um país de origem por linha}
+      - {name: fotografia, description: Um filme e um diretor de fotografia por linha}
+      - {name: direcao, description: Um filme e um diretor por linha}
+      - {name: premios, description: Uma indicação ou vitória declarada no filme ou na pessoa}

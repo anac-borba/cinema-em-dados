@@ -1,0 +1,4 @@
+SELECT ?filme ?pessoa ?pessoaLabel WHERE {
+  { SELECT DISTINCT ?filme ?pessoa WHERE { ?filme wdt:P344 [] ; wikibase:sitelinks ?s ; wdt:P57 ?pessoa . FILTER(?s>=20) } }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language 'pt-br,pt,mul,en'. }
+}
