@@ -2,7 +2,10 @@
 
 Um armazém de dados sobre quem faz a imagem dos filmes: direção, direção de fotografia e efeitos visuais, de 1888 até hoje.
 
-São 8.488 filmes, com dados abertos do Wikidata. Os painéis estão em construção.
+São 8.488 filmes, com dados abertos do Wikidata. O resultado está em **[anac-borba.github.io/cinema-em-dados](https://anac-borba.github.io/cinema-em-dados/)**:
+
+- **Duplas:** cada diretor ao lado de quem mais fotografou seus filmes. Um clique mostra os filmes, e a busca aceita qualquer nome do armazém.
+- **Oscars:** os filmes premiados por fotografia ou efeitos visuais, com destaque para os que levaram os dois.
 
 ## O que dá para perguntar
 
@@ -31,6 +34,7 @@ O Wikidata é escrito por muita gente, então o mais difícil é juntar:
 ```bash
 pip install -r requirements.txt
 ./montar.sh
+python -m http.server -d _site
 ```
 
 O código é MIT. Os dados são do [Wikidata](https://www.wikidata.org), em domínio público (CC0).

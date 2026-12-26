@@ -1,10 +1,9 @@
 const $ = (s) => document.querySelector(s), calmo = matchMedia('(prefers-reduced-motion: reduce)'), estreito = matchMedia('(max-width:820px)');
 const no = (tag, texto, classe) => { const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (classe) e.className = classe; return e; };
 const LIGA = new Set(['De', 'Di', 'Del', 'Della', 'Delli', 'Von', 'Van', 'Der', 'La', 'Le', 'Da', 'Dos', 'Du']);
+const ondular = (b, texto) => { const s = no('span'); s.append(...[...texto].map((c, k) => { const i = no('i', c); i.ariaHidden = 'true'; i.style.setProperty('--k', k); return i; })); b.classList.add('onda'); b.setAttribute('aria-label', texto); b.replaceChildren(s); return b; };
 const curto = (nome) => { const p = nome.split(' '); let i = p.length - 1; if (/^(Jr\.?|Sr\.?|II|III)$/.test(p[i]) && i > 1) i--; while (i > 1 && LIGA.has(p[i - 1][0].toUpperCase() + p[i - 1].slice(1))) i--; return p.slice(i).join(' '); };
 const plural = (n, um, varios) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
-const lamina = (de, ate, miolo, tinta) => { const h = (c) => [1, 3, 5].map((x) => parseInt(c.slice(x, x + 2), 16)); return { fundo: de, de: h(de), ate: h(ate), texto: '#f3e4e7', miolo, tinta, aceso: miolo }; };
-const CORES = [lamina('#2c0713', '#7d1c3c', '#e8a33c', '#33091a'), lamina('#2b0f1f', '#66324f', '#e3a9b4', '#33091a'), lamina('#3a130b', '#8a3a22', '#efcf9a', '#3a130b')];
 
 fetch('dados.json').then((r) => r.json()).then(iniciar);
 
@@ -22,23 +21,40 @@ function iniciar({ pessoas, filmes, numeros, oscar }) {
     if (topo.length === 30) break;
   }
   const casa = topo.find((p) => pessoas[p.d] === 'Ingmar Bergman') ?? topo[0];
-  const linhas = Array.from({ length: 5 }, () => []);
-  topo.filter((p) => p !== casa).forEach((p, i) => linhas[i % 5].push(p));
-  linhas[2].unshift(casa);
-  linhas.forEach((l, i) => {
-    const linha = no('div', null, 'linha');
-    linha.style.setProperty('--d', 95 + i * 13 + 's'); linha.style.setProperty('--s', i % 2 ? 'reverse' : 'normal');
-    for (const copia of [0, 1]) for (const p of l) {
-      const b = no('button', curto(pessoas[p.d]), p === casa ? 'casa' : '');
-      b.type = 'button'; b.append(' ', no('em', curto(pessoas[p.f])), ' ', no('sup', p.n));
-      b.title = `${pessoas[p.d]} e ${pessoas[p.f]}, ${plural(p.n, 'filme', 'filmes')}`;
-      if (copia) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }
-      b.onclick = () => abrir(p.d, p.f, true);
-      linha.append(b);
-    }
-    $('#linhas').append(linha);
+  const encher = (itens, preferido) => {
+    const linhas = Array.from({ length: 5 }, () => []);
+    itens.filter((x) => x !== preferido).forEach((x, i) => linhas[i % 5].push(x));
+    linhas[2].unshift(preferido);
+    $('#linhas').replaceChildren(...linhas.map((l, i) => {
+      const linha = no('div', null, 'linha');
+      linha.style.setProperty('--d', (95 + i * 13) * (l.length / 6) + 's'); linha.style.setProperty('--s', i % 2 ? 'reverse' : 'normal');
+      for (const copia of [0, 1]) for (const x of l) {
+        const b = no('button', x.nome, x.casa ? 'casa' : '');
+        b.type = 'button'; if (x.par) b.append(' ', no('em', x.par)); b.append(' ', no('sup', x.num)); b.title = x.dica;
+        if (!x.par) b.classList.add('so');
+        if (copia) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }
+        b.onclick = x.abrir; linha.append(b);
+      }
+      return linha;
+    }));
+  };
+  const duplas = topo.map((p) => ({ nome: curto(pessoas[p.d]), par: curto(pessoas[p.f]), num: plural(p.n, 'filme', 'filmes'), casa: p === casa, dica: `${pessoas[p.d]} e ${pessoas[p.f]}, ${plural(p.n, 'filme', 'filmes')}`, abrir: () => abrir(p.d, p.f) }));
+  const limpo = (t) => t.replace(/^(O Senhor dos Anéis|The Lord of the Rings): /, '').replace(/ [–—-] .*/, '');
+  const premio = (o) => (o[2] && o[3] ? 'Oscar de fotografia e de efeitos visuais' : o[2] ? 'Oscar de fotografia' : 'Oscar de efeitos visuais');
+  const oscars = oscar.filter((o) => o[1] >= 1990 || (o[2] && o[3])).sort((a, b) => ((a[1] * 7919) % 101) - ((b[1] * 7919) % 101)).map((o) => {
+    const f = filmes.find((x) => x[0] === o[0] && x[1] === o[1]);
+    return { nome: limpo(o[0]), par: o[2] && o[3] ? 'os dois' : o[2] ? 'fotografia' : 'efeitos', num: o[1], casa: !!(o[2] && o[3]), dica: `${o[0]}, ${o[1]}, ${premio(o)}`, abrir: () => abrirFilme(o, f) };
   });
-  $('#pausa').onclick = (e) => { const p = $('#linhas').classList.toggle('parado'); e.target.textContent = p ? 'Continuar' : 'Pausar'; e.target.setAttribute('aria-pressed', p); };
+  const conjuntos = [[duplas, duplas.find((x) => x.casa)], [oscars, oscars.find((x) => x.num === 2009 && x.casa)]];
+  const explicar = (i) => {
+    const b = no('b', i ? 'Em dourado' : 'Bergman '); if (!i) b.append(no('em', 'Nykvist'));
+    $('#titulo').replaceChildren(...(i ? ['Filmes que ganharam ', no('em', 'o Oscar pela imagem')] : ['Com quem cada diretor ', no('em', 'mais filmou')]));
+    $('#explica').replaceChildren(...(i ? ['O prêmio pode ser de fotografia ou de efeitos visuais. ', b, ', os que levaram os dois. Clique num filme para saber mais.'] : ['Primeiro vem o diretor. Em itálico, quem fotografou os filmes, cuidando da câmera e da luz. ', b, ` fizeram ${casa.n} juntos. Clique numa dupla para ver quais.`]));
+  };
+  explicar(0);
+  document.querySelectorAll('#modos button').forEach((b, i, l) => { ondular(b, ['Duplas', 'Oscars'][i]); b.onclick = () => { l.forEach((x) => x.setAttribute('aria-pressed', x === b)); encher(...conjuntos[i]); explicar(i); }; });
+  encher(...conjuntos[0]);
+  ondular($('#pausa'), 'Pausar'); $('#pausa').onclick = (e) => { const p = $('#linhas').classList.toggle('parado'); ondular(e.currentTarget, p ? 'Continuar' : 'Pausar'); e.currentTarget.setAttribute('aria-pressed', p); };
 
   const simples = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   const indice = new Map();
@@ -57,113 +73,26 @@ function iniciar({ pessoas, filmes, numeros, oscar }) {
     if ((dirige.get(i)?.size ?? 0) && !(fotografa.get(i)?.size > dirige.get(i).size)) abrir(i, maiores(dirige.get(i))[0][0], true); else abrir(maiores(fotografa.get(i))[0][0], i, true, true);
   };
 
-  const lente = $('#lente'), NS = 'http://www.w3.org/2000/svg';
-  let estado = null, quadro = 0, giraFilmes = 0;
-  const cor = (c, i, n) => { const t = n > 1 ? Math.abs((2 * i) / n - 1) : 1; return `rgb(${c.de.map((x, j) => Math.round(x + (c.ate[j] - x) * t))})`; };
-  function desenhar(abertura) {
-    const { laminas, c, formas, fios, sombra, miolo, ano, rotulo, linha2 } = estado, L = lente.clientWidth, A = lente.clientHeight, m = estreito.matches;
-    const cx = m ? L * 0.5 : L * 0.735, cy = m ? A * 0.44 : A * 0.39, r = (m ? Math.min(L * 0.3, A * 0.33) : Math.min(A * 0.25, L * 0.17)) * abertura, R = Math.hypot(L, A) * 1.1, giro = (1 - abertura) * 1.3 - 0.35;
-    const V = Array.from({ length: laminas }, (_, i) => { const a = giro + (i / laminas) * Math.PI * 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a), a]; });
-    const curva = (i) => { const [x, y, a] = V[i % laminas], t = a + Math.PI / 2; return [[x + Math.cos(t) * R * 0.42, y + Math.sin(t) * R * 0.42], [x + Math.cos(t - 0.75) * R * 1.05, y + Math.sin(t - 0.75) * R * 1.05]]; };
-    lente.setAttribute('viewBox', `0 0 ${L} ${A}`);
-    formas.forEach((f, i) => {
-      const a = V[i], b = V[(i + 1) % laminas], [q, p] = curva(i), [s, o] = curva(i + 1);
-      f.setAttribute('d', `M${a[0]},${a[1]}Q${q} ${p}L${o}Q${s} ${b[0]},${b[1]}Z`);
-      fios[i].setAttribute('d', `M${a[0]},${a[1]}Q${q} ${p}`);
-    });
-    for (const [e, k] of [[miolo, 1.004], [sombra, 1.5]]) { e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('r', r * k); }
-    miolo.setAttribute('fill', c.miolo);
-    const duas = linha2.textContent !== '';
-    for (const [t, y, k] of [[ano, duas ? 0.02 : 0.1, 0.62], [rotulo, duas ? 0.3 : 0.4, 0.2], [linha2, 0.54, 0.2]]) { t.setAttribute('x', cx); t.setAttribute('y', cy + r * y); t.style.fontSize = r * (t.dataset.k ?? k) + 'px'; t.setAttribute('fill', c.tinta); }
-  }
-  function mostrar(i) {
-    const { lista, formas, c, itens, ano, rotulo, linha2 } = estado;
-    formas.forEach((f, j) => f.setAttribute('fill', j === i ? c.aceso : cor(c, j, formas.length)));
-    itens.forEach((b, j) => b.classList.toggle('aceso', j === i));
-    if (i == null || !lista[i]) { ano.textContent = lista.length; rotulo.textContent = lista.length === 1 ? 'filme' : 'filmes'; linha2.textContent = ''; }
-    else {
-      const [t, a] = filmes[lista[i]], p = t.split(' '); ano.textContent = a;
-      let l1 = '', l2 = '';
-      for (const x of p) if (!l2 && (l1 + ' ' + x).length <= 17) l1 = (l1 + ' ' + x).trim(); else l2 = (l2 + ' ' + x).trim();
-      if (!l1) { l1 = l2; l2 = ''; }
-      rotulo.textContent = l1; linha2.textContent = l2.length > 17 ? l2.slice(0, 16).trim() + '…' : l2;
-    }
-    const maior = Math.max(rotulo.textContent.length, linha2.textContent.length), k = Math.min(0.24, 2.75 / Math.max(maior, 1));
-    rotulo.dataset.k = linha2.dataset.k = k;
-    desenhar(estado.abertura);
-  }
-  const parar = () => clearInterval(giraFilmes);
-  function passear() {
-    parar();
-    if (calmo.matches || estado.lista.length < 2) return;
-    let i = 0;
-    giraFilmes = setInterval(() => { if (i < estado.lista.length) mostrar(i++); else { parar(); mostrar(null); } }, 1300);
-  }
+  const painel = $('#painel'); let volta = null;
+  const mostrar = (titulo, par, texto, linhas, rotulo, botoes) => {
+    if (painel.hidden) volta = document.activeElement;
+    const h = $('#quem'); h.replaceChildren(titulo, ...(par ? [' ', no('em', par)] : []));
+    $('#quantos').textContent = texto; $('#tambem').textContent = botoes.length ? rotulo : '';
+    $('#lista').replaceChildren(...linhas.map(([t, a]) => { const li = no('li'); li.append(no('span', a), t); return li; }));
+    $('#parceiros').replaceChildren(...botoes.map(([t, f]) => { const b = ondular(no('button'), t); b.type = 'button'; b.onclick = f; return b; }));
+    painel.hidden = false; painel.scrollTop = 0; painel.focus({ preventScroll: true }); scrollTo({ top: 0 });
+  };
+  const fechar = () => { if (painel.hidden) return; painel.hidden = true; if (volta?.isConnected) volta.focus({ preventScroll: true }); };
+  ondular($('#fechar'), 'Fechar').onclick = fechar;
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') fechar(); });
+  $('#linhas').addEventListener('click', (e) => { if (!e.target.closest('button')) fechar(); });
   function abrir(d, f, ir, porFotografo = false) {
-    const lista = parcerias.get(d + '|' + f), c = CORES[d === casa.d ? 0 : (d + f) % CORES.length], laminas = Math.max(6, lista.length);
-    const s = $('#dupla'); s.style.cssText = `--fundo:${c.fundo};--texto:${c.texto}`;
-    const dn = curto(pessoas[d]), fn = curto(pessoas[f]), h = $('#nomes-dupla');
-    h.replaceChildren(dn, no('em', fn)); h.setAttribute('aria-label', `${pessoas[d]} e ${pessoas[f]}`);
-    const grande = Math.max(dn.length, fn.length); h.style.fontSize = estreito.matches ? `min(${Math.min(20, 165 / grande)}vw,110px)` : `min(${Math.min(16.5, 118 / grande)}vw,29svh)`;
-    h.style.setProperty('--recuo', grande > 9 ? '0em' : '.5em');
-    lente.replaceChildren();
-    const novo = (t, cl) => { const e = document.createElementNS(NS, t); if (cl) e.setAttribute('class', cl); lente.append(e); return e; };
-    lente.insertAdjacentHTML('beforeend', '<defs><radialGradient id="funda"><stop offset=".62" stop-color="#000" stop-opacity=".55" /><stop offset="1" stop-color="#000" stop-opacity="0" /></radialGradient></defs>');
-    const formas = Array.from({ length: laminas }, () => novo('path'));
-    estado = { lista, laminas, c, formas, fios: formas.map(() => novo('path', 'fio')), sombra: novo('circle'), miolo: novo('circle'), ano: novo('text'), rotulo: novo('text', 't'), linha2: novo('text', 't'), itens: [], abertura: 1 };
-    estado.sombra.setAttribute('fill', 'url(#funda)'); estado.sombra.setAttribute('pointer-events', 'none');
-    formas.forEach((p, i) => { if (i < lista.length) { p.addEventListener('pointerenter', () => { parar(); mostrar(i); }); p.addEventListener('pointerleave', () => mostrar(null)); } });
-    $('#quantos').textContent = `${plural(lista.length, 'filme junto', 'filmes juntos')}, ${lista.length === 1 ? 'em ' + filmes[lista[0]][1] : `de ${filmes[lista[0]][1]} a ${filmes[lista.at(-1)][1]}`}. ${laminas === lista.length ? 'Cada lâmina é um deles.' : ''}`.trim();
-    $('#filmes').replaceChildren(...lista.map((x, i) => { const li = no('li'), b = no('button'); b.type = 'button'; b.append(no('span', filmes[x][1]), filmes[x][0]); b.onpointerenter = b.onfocus = b.onclick = () => { parar(); mostrar(i); }; b.onpointerleave = b.onblur = () => mostrar(null); li.append(b); estado.itens.push(b); return li; }));
-    const quem = porFotografo ? f : d, outros = maiores((porFotografo ? fotografa : dirige).get(quem)).filter(([x]) => x !== (porFotografo ? d : f)).slice(0, 5);
-    $('#tambem').textContent = outros.length ? `${curto(pessoas[quem])} também filmou com` : '';
-    $('#parceiros').replaceChildren(...outros.map(([x, n]) => { const b = no('button', `${pessoas[x]}, ${n}`); b.type = 'button'; b.onclick = () => (porFotografo ? abrir(x, f, true, true) : abrir(d, x, true)); return b; }));
-    mostrar(null);
-    cancelAnimationFrame(quadro);
-    if (ir) { passear(); s.scrollIntoView(); s.focus({ preventScroll: true }); }
-    if (!calmo.matches) { const t0 = performance.now() + (ir ? 250 : 0); const passo = (t) => { const x = Math.min(1, Math.max(0, (t - t0) / 1100)); estado.abertura = 0.04 + 0.96 * (1 - (1 - x) ** 4); desenhar(estado.abertura); if (x < 1) quadro = requestAnimationFrame(passo); }; quadro = requestAnimationFrame(passo); }
+    const lista = parcerias.get(d + '|' + f).map((i) => filmes[i]), quem = porFotografo ? f : d;
+    const outros = maiores((porFotografo ? fotografa : dirige).get(quem)).filter(([x]) => x !== (porFotografo ? d : f)).slice(0, 3);
+    mostrar(pessoas[d], pessoas[f], `${curto(pessoas[d])} dirigiu e ${curto(pessoas[f])} fotografou ${lista.length === 1 ? 'este filme' : `estes ${lista.length} filmes`}`, lista, `${curto(pessoas[quem])} também filmou com`, outros.map(([x]) => [pessoas[x], () => (porFotografo ? abrir(x, f, true, true) : abrir(d, x))]));
   }
-  abrir(casa.d, casa.f, false);
-
-  const naTela = (alvo, entrar, sair) => new IntersectionObserver(([e]) => (e.isIntersecting ? entrar() : sair()), { threshold: 0.45 }).observe(alvo);
-  naTela(lente, passear, parar);
-
-  const primeiro = Math.min(...oscar.map((o) => o[1])), ultimo = Math.max(...oscar.map((o) => o[1])), barras = $('#barras'), regua = $('#ano');
-  const anos = Array.from({ length: ultimo - primeiro + 1 }, (_, i) => { const l = oscar.filter((o) => o[1] === primeiro + i); return { ano: primeiro + i, foto: l.filter((o) => o[2]).map((o) => o[0]), efeitos: l.filter((o) => o[3]).map((o) => o[0]), dois: l.filter((o) => o[2] && o[3]).map((o) => o[0]) }; });
-  const limpo = (t) => t.replace('O Senhor dos Anéis: ', '').replace('The Lord of the Rings: ', '');
-  regua.min = primeiro; regua.max = ultimo;
-  let escolhido = 2009, giraAnos = 0;
-  function pintar() {
-    const L = barras.clientWidth, A = barras.clientHeight, passo = L / anos.length, larg = Math.max(2, passo * 0.66), meio = A / 2;
-    barras.setAttribute('viewBox', `0 0 ${L} ${A}`); barras.replaceChildren();
-    const novo = (t, at, texto) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); if (texto) e.textContent = texto; barras.append(e); };
-    anos.forEach((x, i) => {
-      const px = i * passo + (passo - larg) / 2, ativo = x.ano === escolhido, fraco = ativo ? '#b06a0c' : '#cf9aa6', alto = meio * 0.72 - 5;
-      if (x.dois.length) novo('rect', { x: px, y: 0, width: larg, height: A, fill: ativo ? '#b06a0c' : '#471022' });
-      else { if (x.foto.length) novo('rect', { x: px, y: meio - 5 - alto, width: larg, height: alto, fill: fraco }); if (x.efeitos.length) novo('rect', { x: px, y: meio + 5, width: larg, height: alto, fill: fraco }); }
-      if (x.ano % (L < 700 ? 20 : 10) === 0) novo('text', { x: i * passo + passo / 2, y: A + 20 }, x.ano);
-    });
+  function abrirFilme(o, f) {
+    const pares = f ? f[2].flatMap((d) => f[3].filter((x) => parcerias.has(d + '|' + x)).map((x) => [`${pessoas[d]} e ${pessoas[x]}`, () => abrir(d, x)])).slice(0, 2) : [];
+    mostrar(o[0], '', `${premio(o)}, filme de ${o[1]}`, [], 'Veja a dupla', pares);
   }
-  function ler(ano) {
-    escolhido = ano; regua.value = ano;
-    const x = anos[ano - primeiro], alvo = $('#nomes-oscar'), so = (l) => l.map(limpo).join(' e ') || 'Sem registro';
-    $('#ano-lido').textContent = ano; alvo.replaceChildren();
-    regua.setAttribute('aria-valuetext', x.dois.length ? `${ano}: ${x.dois.join(' e ')}, fotografia e efeitos visuais` : `${ano}: fotografia, ${x.foto.join(' e ') || 'sem registro'}; efeitos visuais, ${x.efeitos.join(' e ') || 'sem registro'}`);
-    for (const [tag, texto] of x.dois.length ? [['span', limpo(x.dois[0])], ['em', 'levou os dois']] : [['span', so(x.foto)], ['em', so(x.efeitos)]]) {
-      const e = no(tag, texto); alvo.append(e);
-      if (e.scrollWidth > alvo.clientWidth) e.style.fontSize = Math.max(0.24, (alvo.clientWidth / e.scrollWidth) * 0.98) + 'em';
-    }
-    pintar();
-  }
-  const pararAnos = () => clearInterval(giraAnos);
-  regua.oninput = () => { pararAnos(); ler(+regua.value); };
-  regua.onpointermove = (e) => { if (e.pointerType !== 'mouse') return; pararAnos(); const c = regua.getBoundingClientRect(); ler(primeiro + Math.min(anos.length - 1, Math.max(0, Math.floor(((e.clientX - c.left) / c.width) * anos.length)))); };
-  const juntos = anos.filter((x) => x.dois.length).map((x) => x.ano);
-  $('.resumo').textContent = `Barra inteira é o mesmo filme nos dois prêmios. Aconteceu ${oscar.filter((o) => o[2] && o[3]).length} vezes, cinco delas seguidas, de 2009 a 2013. Passe pelos anos para ver quem ganhou.`;
-  ler(2009);
-  let passeou = false;
-  naTela($('.anos'), () => { if (passeou || calmo.matches) return; passeou = true; let i = 0; giraAnos = setInterval(() => { if (i < juntos.length) ler(juntos[i++]); else { pararAnos(); ler(2009); } }, 1100); }, pararAnos);
-  document.querySelectorAll('.numero span').forEach((e, i) => (e.textContent = [numeros[0], numeros[2], numeros[1]][i].toLocaleString('pt-BR')));
-  addEventListener('resize', () => { desenhar(estado.abertura); ler(escolhido); });
-  document.fonts.ready.then(() => ler(escolhido));
 }

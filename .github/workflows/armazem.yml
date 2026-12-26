@@ -17,3 +17,15 @@ jobs:
       - run: ruff check .
       - run: ./montar.sh
       - run: python -m pytest -q
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.ref == 'refs/heads/main'
+        with: {path: _site}
+  publicar:
+    if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
+    needs: montar
+    runs-on: ubuntu-latest
+    permissions: {pages: write, id-token: write}
+    environment: {name: github-pages, url: "${{ steps.pages.outputs.page_url }}"}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
