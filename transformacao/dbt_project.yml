@@ -5,6 +5,7 @@ profile: cinema
 model-paths: [models]
 macro-paths: [macros]
 test-paths: [tests]
+seed-paths: [seeds]
 flags:
   send_anonymous_usage_stats: false
 models:
@@ -15,3 +16,5 @@ models:
       +materialized: table
       +contract: {enforced: true}
     painel: {+schema: painel, +materialized: table}
+seeds:
+  cinema: {+schema: prata}

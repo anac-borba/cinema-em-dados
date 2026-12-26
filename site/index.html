@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinema em Dados</title>
+<meta name="description" content="Quem dirige com quem fotografa, em 8.488 filmes de 1888 até hoje.">
+<meta name="theme-color" content="#471022">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23471022'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e8a33c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#dupla">Pular para a dupla</a>
+<main>
+<section id="abertura" aria-labelledby="titulo">
+  <div id="linhas"></div>
+  <div class="barra">
+    <h1 id="titulo">Quem dirige <em>com quem fotografa</em></h1>
+    <form id="busca" role="search">
+      <label for="nome">Procure um diretor ou fotógrafo</label>
+      <input id="nome" list="nomes" autocomplete="off" placeholder="Agnès Varda">
+      <datalist id="nomes"></datalist>
+      <p id="aviso" role="status"></p>
+    </form>
+    <button id="pausa" type="button" aria-pressed="false">Pausar</button>
+  </div>
+</section>
+<section id="dupla" tabindex="-1" aria-labelledby="nomes-dupla">
+  <svg id="lente" aria-hidden="true"></svg>
+  <h2 id="nomes-dupla"></h2>
+  <div class="lista"><p id="quantos"></p><ol id="filmes"></ol></div>
+  <div class="outros"><p id="tambem"></p><div id="parceiros"></div></div>
+</section>
+<section id="oscar" aria-labelledby="oscar-titulo">
+  <h2 id="oscar-titulo">Um filme, <em>dois Oscars</em></h2>
+  <div class="anos">
+    <p class="rotulo cima">Fotografia</p>
+    <svg id="barras" aria-hidden="true"></svg>
+    <p class="rotulo baixo">Efeitos visuais</p>
+    <input id="ano" type="range" aria-label="Ano do filme">
+  </div>
+  <div class="vencedor">
+    <p id="ano-lido"></p>
+    <p id="nomes-oscar"></p>
+  </div>
+  <p class="resumo"></p>
+</section>
+<footer>
+  <p class="numero"><span></span> <em>filmes</em></p>
+  <p class="numero"><span></span> <em>diretores</em></p>
+  <p class="numero"><span></span> <em>fotógrafos</em></p>
+  <div class="sobre">
+    <p>Os dados são do Wikidata. Entram os filmes com página em pelo menos 20 idiomas ou projetos da Wikimedia e com a direção de fotografia preenchida, o que favorece filmes americanos e recentes.</p>
+    <p>Feito por <a href="https://anac-borba.github.io">Ana Clara Alcântara</a>. Veja o <a href="https://github.com/anac-borba/cinema-em-dados">armazém de dados</a> por trás desta página.</p>
+  </div>
+</footer>
+</main>
+<script src="site.js" defer></script>
+</body>
+</html>
