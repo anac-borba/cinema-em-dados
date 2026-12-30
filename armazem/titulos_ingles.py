@@ -17,7 +17,8 @@ AGENTE = "cinema-em-dados (https://github.com/anac-borba/cinema-em-dados)"
 
 
 def buscar(codigos: list[str]) -> list[dict[str, str]]:
-    consulta = "SELECT ?f ?t WHERE { VALUES ?f { %s } ?f rdfs:label ?t FILTER(lang(?t) = 'en') }" % " ".join(f"wd:{c}" for c in codigos)
+    lista = " ".join(f"wd:{c}" for c in codigos)
+    consulta = f"SELECT ?f ?t WHERE {{ VALUES ?f {{ {lista} }} ?f rdfs:label ?t FILTER(lang(?t) = 'en') }}"
     pedido = urllib.request.Request(SERVIDOR, data=urllib.parse.urlencode({"query": consulta}).encode(), headers={"Accept": "text/csv", "User-Agent": AGENTE})
     for espera in (5, 20, 60, 0):
         try:
