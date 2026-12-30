@@ -1,0 +1,26 @@
+{
+  "pt": {
+    "lang": "pt-BR",
+    "descricao": "Quem dirige com quem fotografa, em 8.488 filmes de 1888 até hoje.",
+    "pular": "Pular para a busca",
+    "modos": "O que passa na tela",
+    "rotulo": "Procure um diretor ou fotógrafo",
+    "outro_lang": "en",
+    "outro_href": "en/",
+    "outro_nome": "English",
+    "dados": "Os dados são do Wikidata. Entram os filmes com página em pelo menos 20 idiomas ou projetos da Wikimedia e com a direção de fotografia preenchida, o que favorece filmes americanos e recentes. A trajetória parecida vem dos diretores, países e décadas em comum, não das imagens.",
+    "autoria": "Feito por <a href=\"https://anac-borba.github.io\">Ana Clara Alcântara</a>. Veja o <a href=\"https://github.com/anac-borba/cinema-em-dados\">armazém de dados</a> por trás desta página."
+  },
+  "en": {
+    "lang": "en",
+    "descricao": "Who directs with whom behind the camera, across 8,488 films from 1888 to today.",
+    "pular": "Skip to search",
+    "modos": "What scrolls on screen",
+    "rotulo": "Find a director or cinematographer",
+    "outro_lang": "pt-BR",
+    "outro_href": "../",
+    "outro_nome": "Português",
+    "dados": "Data from Wikidata. A film is included if it has pages in at least 20 languages or Wikimedia projects and a credited cinematographer, which favors American and recent films. Similar careers are based on shared directors, countries and decades, not on the images themselves.",
+    "autoria": "Made by <a href=\"https://anac-borba.github.io\">Ana Clara Alcântara</a>. See the <a href=\"https://github.com/anac-borba/cinema-em-dados\">data warehouse</a> behind this page."
+  }
+}

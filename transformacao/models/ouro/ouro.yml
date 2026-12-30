@@ -12,6 +12,9 @@ models:
   - name: titulo
     data_type: VARCHAR
     description: Título em português, quando existe
+  - name: titulo_en
+    data_type: VARCHAR
+    description: Título em inglês, quando existe
   - name: ano
     data_type: INTEGER
     description: Ano da primeira exibição
@@ -186,3 +189,33 @@ models:
   - name: ultimo_ano
     data_type: INTEGER
     description: Último filme
+- name: fato_trajetoria
+  description: 'Grão: um diretor de fotografia e um dos três de trajetória mais parecida, por diretores, países e décadas em comum. Não compara as imagens.'
+  columns:
+  - name: fotografo_id
+    data_type: VARCHAR
+    description: Diretor de fotografia, com pelo menos três filmes
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_pessoa')
+          field: pessoa_id
+  - name: parecido_id
+    data_type: VARCHAR
+    description: Quem tem a trajetória parecida
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_pessoa')
+          field: pessoa_id
+  - name: nota
+    data_type: DOUBLE
+    description: De 0 a 1. Metade vem dos diretores em comum, um quarto dos países e um quarto das décadas.
+  - name: diretores_em_comum
+    data_type: INTEGER
+    description: Com quantos diretores os dois já filmaram
+  - name: posicao
+    data_type: INTEGER
+    description: De 1 a 3, do mais parecido para o menos

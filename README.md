@@ -5,7 +5,10 @@ Um armazém de dados sobre quem faz a imagem dos filmes: direção, direção de
 São 8.488 filmes, com dados abertos do Wikidata. O resultado está em **[anac-borba.github.io/cinema-em-dados](https://anac-borba.github.io/cinema-em-dados/)**:
 
 - **Duplas:** cada diretor ao lado de quem mais fotografou seus filmes. Um clique mostra os filmes, e a busca aceita qualquer nome do armazém.
+- **Trajetórias parecidas:** ao abrir uma dupla, quem teve uma carreira próxima da do fotógrafo, pelos diretores, países e décadas em comum. Sven Nykvist leva a Gunnar Fischer, que também fotografou para Bergman.
 - **Oscars:** os filmes premiados por fotografia ou efeitos visuais, com destaque para os que levaram os dois.
+
+Também existe [em inglês](https://anac-borba.github.io/cinema-em-dados/en/).
 
 ## O que dá para perguntar
 
@@ -27,7 +30,8 @@ O Wikidata é escrito por muita gente, então o mais difícil é juntar:
 
 - Entram só filmes com página em pelo menos 20 idiomas ou projetos da Wikimedia e com a direção de fotografia preenchida. Isso favorece filmes americanos e recentes.
 - Prêmio que o Wikidata não ligou a um filme fica de fora das contas.
-- Filme sem título em português aparece no original ou em inglês.
+- Filme sem título em português aparece no original ou em inglês. Na página em inglês, os títulos vêm do workflow *Títulos em inglês*, que consulta o Wikidata.
+- A trajetória parecida não compara as imagens dos filmes. Ela só existe para quem tem pelo menos três filmes no recorte.
 
 ## Rodar
 

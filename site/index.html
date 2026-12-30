@@ -1,48 +1,51 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cinema em Dados</title>
-<meta name="description" content="Quem dirige com quem fotografa, em 8.488 filmes de 1888 até hoje.">
+<meta name="description" content="{{descricao}}">
 <meta name="theme-color" content="#471022">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23471022'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23e8a33c'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="estilo.css">
+<link rel="alternate" hreflang="pt-BR" href="https://anac-borba.github.io/cinema-em-dados/">
+<link rel="alternate" hreflang="en" href="https://anac-borba.github.io/cinema-em-dados/en/">
+<link rel="stylesheet" href="{{raiz}}estilo.css">
 </head>
 <body>
-<a class="pular" href="#nome">Pular para a busca</a>
+<a class="pular" href="#nome">{{pular}}</a>
 <main>
 <section id="abertura" aria-labelledby="titulo">
   <div class="intro">
     <h1 id="titulo"></h1>
     <p id="explica"></p>
-    <div id="modos" role="group" aria-label="O que passa na tela"><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button></div>
+    <div id="modos" role="group" aria-label="{{modos}}"><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button></div>
   </div>
   <div id="linhas"></div>
   <div class="barra">
     <form id="busca" role="search">
-      <label for="nome">Procure um diretor ou fotógrafo</label>
+      <label for="nome">{{rotulo}}</label>
       <input id="nome" list="nomes" autocomplete="off" placeholder="Agnès Varda">
       <datalist id="nomes"></datalist>
       <p id="aviso" role="status"></p>
     </form>
-    <button id="pausa" type="button" aria-pressed="false">Pausar</button>
+    <div class="lado"><button id="pausa" type="button" aria-pressed="false"></button><a id="idioma" href="{{outro_href}}" hreflang="{{outro_lang}}" lang="{{outro_lang}}">{{outro_nome}}</a></div>
   </div>
   <section id="painel" tabindex="-1" aria-labelledby="quem" hidden>
-    <div class="topo"><h2 id="quem"></h2><button id="fechar" type="button">Fechar</button></div>
+    <div class="topo"><h2 id="quem"></h2><button id="fechar" type="button"></button></div>
     <p id="quantos"></p>
     <ol id="lista"></ol>
     <div class="outros"><p id="tambem"></p><div id="parceiros"></div></div>
+    <div class="outros"><p id="trajetoria"></p><div id="parecidos"></div></div>
   </section>
 </section>
 <footer>
   <div class="sobre">
-    <p>Os dados são do Wikidata. Entram os filmes com página em pelo menos 20 idiomas ou projetos da Wikimedia e com a direção de fotografia preenchida, o que favorece filmes americanos e recentes.</p>
-    <p>Feito por <a href="https://anac-borba.github.io">Ana Clara Alcântara</a>. Veja o <a href="https://github.com/anac-borba/cinema-em-dados">armazém de dados</a> por trás desta página.</p>
+    <p>{{dados}}</p>
+    <p>{{autoria}}</p>
   </div>
 </footer>
 </main>
-<script src="monitor.js"></script>
-<script src="site.js" defer></script>
+<script src="{{raiz}}monitor.js"></script>
+<script src="{{raiz}}site.js" defer></script>
 </body>
 </html>

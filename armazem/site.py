@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 
 import duckdb
@@ -10,6 +11,12 @@ import duckdb
 from armazem.carregar import BANCO, RAIZ
 
 SAIDA = RAIZ / "_site"
+TEXTOS = json.loads((RAIZ / "armazem/textos.json").read_text())
+
+
+def preencher(pagina: str, textos: dict[str, str], raiz: str) -> str:
+    """Troca cada {{nome}} da página pelo texto do idioma."""
+    return re.sub(r"\{\{(\w+)\}\}", lambda m: raiz if m[1] == "raiz" else textos[m[1]], pagina)
 
 
 def dados() -> dict:
@@ -22,22 +29,29 @@ def dados() -> dict:
         equipe: dict[str, dict[str, list[int]]] = {}
         for filme, pessoa, papel in ler("SELECT filme_id, pessoa_id, papel FROM ouro.ponte_credito ORDER BY ALL"):
             equipe.setdefault(filme, {"direcao": [], "fotografia": []})[papel].append(posicao[pessoa])
-        filmes = [[t, a, equipe[f]["direcao"], equipe[f]["fotografia"]] for f, t, a in ler("SELECT filme_id, titulo, ano FROM ouro.dim_filme ORDER BY ano, titulo") if f in equipe]
+        filmes = [[t, a, equipe[f]["direcao"], equipe[f]["fotografia"], *([en] if en != t else [])] for f, t, en, a in ler("SELECT filme_id, titulo, titulo_en, ano FROM ouro.dim_filme ORDER BY ano, titulo") if f in equipe]
         oscar = ler(
-            """SELECT titulo, ano, bool_or(area = 'fotografia') AS foto, bool_or(area = 'efeitos') AS efeitos
+            """SELECT titulo, ano, titulo_en, bool_or(area = 'fotografia') AS foto, bool_or(area = 'efeitos') AS efeitos
             FROM ouro.fato_indicacao JOIN ouro.dim_premio USING (premio_id) JOIN ouro.dim_filme USING (filme_id)
-            WHERE venceu AND premio = 'Oscar' GROUP BY filme_id, titulo, ano ORDER BY ano, titulo"""
+            WHERE venceu AND premio = 'Oscar' GROUP BY filme_id, titulo, titulo_en, ano ORDER BY ano, titulo"""
         )
+        parecidos: dict[int, list[list[int]]] = {}
+        for quem, outro, comuns in ler("SELECT fotografo_id, parecido_id, diretores_em_comum FROM ouro.fato_trajetoria ORDER BY fotografo_id, posicao"):
+            parecidos.setdefault(posicao[quem], []).append([posicao[outro], comuns])
         numeros = ler("SELECT (SELECT count(*) FROM ouro.dim_filme), count(*) FILTER (fotografa), count(*) FILTER (dirige), (SELECT min(ano) FROM ouro.dim_filme) FROM ouro.dim_pessoa")[0]
     return {
-        "pessoas": [n for _, n in pessoas], "filmes": filmes, "numeros": numeros,
-        "oscar": [[t, a, int(f), int(e)] for t, a, f, e in oscar],
+        "pessoas": [n for _, n in pessoas], "filmes": filmes, "numeros": numeros, "parecidos": parecidos,
+        "oscar": [[t, a, int(f), int(e), en] for t, a, en, f, e in oscar],
     }
 
 
 def construir() -> None:
     shutil.rmtree(SAIDA, ignore_errors=True)
     shutil.copytree(RAIZ / "site", SAIDA)
+    pagina = (SAIDA / "index.html").read_text()
+    (SAIDA / "index.html").write_text(preencher(pagina, TEXTOS["pt"], ""))
+    (SAIDA / "en").mkdir()
+    (SAIDA / "en/index.html").write_text(preencher(pagina, TEXTOS["en"], "../"))
     (SAIDA / "dados.json").write_text(json.dumps(dados(), ensure_ascii=False, separators=(",", ":")))
 
 
