@@ -64,9 +64,9 @@ def ler(arquivo: Path) -> Linhas:
         return list(csv.DictReader(f))
 
 
-def gravar(arquivo: Path, campos: list[str], linhas: Linhas) -> None:
+def gravar(arquivo: Path, campos: list[str], linhas: Linhas, aspas: int = csv.QUOTE_MINIMAL) -> None:
     with arquivo.open("w", newline="") as f:
-        saida = csv.DictWriter(f, campos, lineterminator="\n", extrasaction="ignore")
+        saida = csv.DictWriter(f, campos, lineterminator="\n", extrasaction="ignore", quoting=aspas)
         saida.writeheader()
         saida.writerows(sorted(linhas, key=lambda x: [x[c] for c in campos]))
 
@@ -97,8 +97,8 @@ def atualizar(raiz: Path = RAIZ, sementes: Path = SEMENTES, perguntar: Callable[
         gravar(pasta / f"{nome}.csv", campos, novas[nome])
     if antigo != pasta:
         shutil.rmtree(antigo)
-    gravar(sementes / "titulos_ingles.csv", ["filme_id", "titulo_en"], titulos)
-    gravar(sementes / "mulheres.csv", ["pessoa_id"], mulheres)
+    gravar(sementes / "titulos_ingles.csv", ["filme_id", "titulo_en"], titulos, csv.QUOTE_ALL)
+    gravar(sementes / "mulheres.csv", ["pessoa_id"], mulheres, csv.QUOTE_ALL)
     return resumo(antigas["filmes"], novas["filmes"], antigo.name, dia)
 
 
