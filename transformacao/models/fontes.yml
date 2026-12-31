@@ -7,3 +7,5 @@ sources:
       - {name: fotografia, description: Um filme e um diretor de fotografia por linha}
       - {name: direcao, description: Um filme e um diretor por linha}
       - {name: premios, description: Uma indicação ou vitória declarada no filme ou na pessoa}
+      - {name: titulos_ingles, description: O título em inglês de cada filme}
+      - {name: mulheres, description: Mulheres entre quem fotografa}
