@@ -1,10 +1,11 @@
 {
   "pt": {
     "lang": "pt-BR",
-    "descricao": "Quem dirige com quem fotografa, em 8.488 filmes de 1888 até hoje.",
+    "descricao": "Quem dirige com quem fotografa, em {filmes} filmes de 1888 até hoje.",
     "pular": "Pular para a busca",
     "modos": "O que passa na tela",
     "rotulo": "Procure um diretor ou fotógrafo",
+    "ate": "Até",
     "outro_lang": "en",
     "outro_href": "en/",
     "outro_nome": "English",
@@ -13,10 +14,11 @@
   },
   "en": {
     "lang": "en",
-    "descricao": "Who directs with whom behind the camera, across 8,488 films from 1888 to today.",
+    "descricao": "Who directs with whom behind the camera, across {filmes} films from 1888 to today.",
     "pular": "Skip to search",
     "modos": "What scrolls on screen",
     "rotulo": "Find a director or cinematographer",
+    "ate": "To",
     "outro_lang": "pt-BR",
     "outro_href": "../",
     "outro_nome": "Português",

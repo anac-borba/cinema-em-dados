@@ -1,7 +1,7 @@
 @font-face{font-family:Host;src:url(fontes/host-grotesk.woff2) format("woff2");font-weight:300 800;font-display:swap}
 @font-face{font-family:Bodoni;src:url(fontes/bodoni-moda-italica.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
 :root{--fundo-p:#471022;--nome:#efdfe2;--casa:#e8a33c;--texto-p:#efdfe2;--claro:#efdfe2;--rosa-seco:#cf9aa6;color-scheme:light}
-*{box-sizing:border-box;margin:0}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;background:var(--fundo-p)}
 body{font:500 18px/1.4 Host,system-ui,sans-serif;letter-spacing:-.015em;color:var(--texto-p);overflow-x:clip}
 em{font:italic 500 1.03em/1 Bodoni,"Bodoni 72",serif;letter-spacing:-.05em}
@@ -22,11 +22,17 @@ ol{list-style:none;padding:0}
 .linha sup{font:600 .25em/1 Host;letter-spacing:-.03em;vertical-align:2.05em;margin-left:-.4em}
 .linha button:hover,.linha button:focus-visible,.linha .casa{color:var(--casa)}
 .linha button:focus-visible{outline-offset:-6px}
+.caminho{justify-content:center!important;gap:.1em}
+.passo{display:flex;align-items:baseline;gap:.25em;padding:0 28px;font-size:min(var(--t),calc(58svh/var(--n)),calc(120vw/var(--m)))}
+.passo button{color:var(--nome);font-size:1em;line-height:1.04;font-weight:600;letter-spacing:-.065em;white-space:nowrap;transition:color .15s}.passo:nth-child(even) button{font:italic 500 1.03em/1.04 Bodoni,"Bodoni 72",serif;letter-spacing:-.05em;font-variation-settings:"opsz" 96}
+.passo button:hover,.passo button:focus-visible,.passo:first-child button,.passo:last-child button{color:var(--casa)}
+.passo span{font-size:18px;color:var(--rosa-seco)}
 .barra{display:grid;grid-template-columns:minmax(230px,420px) auto;justify-content:space-between;gap:16px 36px;align-items:end;padding:18px 28px 24px;background:var(--fundo-p);position:relative}
 h1{font-size:clamp(24px,2.4vw,36px);line-height:1.05;font-weight:600;letter-spacing:-.045em}h1 em{letter-spacing:-.03em}
 #busca{position:relative}#busca label{display:block;font-size:16px}
 #busca input{width:100%;background:none;border:0;border-bottom:2px solid;border-radius:0;padding:4px 0 6px;font-size:22px;outline-offset:6px}
 #busca input::placeholder{color:var(--texto-p);opacity:.9}
+#busca.dois{display:grid;grid-template-columns:1fr 1fr;gap:24px}.barra:has(.dois){grid-template-columns:minmax(230px,720px) auto}
 #aviso{position:absolute;bottom:100%;margin-bottom:6px;background:var(--fundo-p);font-size:16px}
 
 .intro{display:grid;grid-template-columns:auto minmax(0,58ch) auto;justify-content:space-between;gap:6px 40px;align-items:start;padding:24px 28px 10px}
@@ -57,6 +63,7 @@ footer{padding:20px 28px 26px;font-size:16px}
   #linhas{--t:min(9.6svh,23vw)}
   .intro{grid-template-columns:1fr;padding:16px 18px 6px}#modos{margin:0}#explica{font-size:16px}
   .barra{grid-template-columns:1fr auto;padding:12px 18px 16px;gap:8px 20px}
+  .passo{padding:0 18px;flex-wrap:wrap;font-size:min(var(--t),calc(54svh/var(--n) - 20px),calc(120vw/var(--m)))}.passo span{font-size:15px;flex-basis:100%}#busca.dois{gap:14px}.barra:has(.dois){grid-template-columns:1fr auto}
   #painel{padding:16px 18px}#lista{columns:2 200px}
   footer{padding:18px}.sobre{grid-template-columns:1fr}
 }

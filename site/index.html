@@ -18,13 +18,16 @@
   <div class="intro">
     <h1 id="titulo"></h1>
     <p id="explica"></p>
-    <div id="modos" role="group" aria-label="{{modos}}"><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button></div>
+    <div id="modos" role="group" aria-label="{{modos}}"><button type="button" aria-pressed="true"></button><button type="button" aria-pressed="false"></button><button type="button" aria-pressed="false"></button><button type="button" aria-pressed="false"></button></div>
   </div>
   <div id="linhas"></div>
   <div class="barra">
     <form id="busca" role="search">
-      <label for="nome">{{rotulo}}</label>
-      <input id="nome" list="nomes" autocomplete="off" placeholder="Agnès Varda">
+      <div><label for="nome" id="rotulo">{{rotulo}}</label>
+      <input id="nome" list="nomes" autocomplete="off" placeholder="Agnès Varda"></div>
+      <div id="destino" hidden><label for="ate">{{ate}}</label>
+      <input id="ate" list="nomes" autocomplete="off"></div>
+      <button class="pular" type="submit">OK</button>
       <datalist id="nomes"></datalist>
       <p id="aviso" role="status"></p>
     </form>

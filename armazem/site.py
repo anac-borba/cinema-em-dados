@@ -38,9 +38,11 @@ def dados() -> dict:
         parecidos: dict[int, list[list[int]]] = {}
         for quem, outro, comuns in ler("SELECT fotografo_id, parecido_id, diretores_em_comum FROM ouro.fato_trajetoria ORDER BY fotografo_id, posicao"):
             parecidos.setdefault(posicao[quem], []).append([posicao[outro], comuns])
+        fotografas = [posicao[p] for (p,) in ler("SELECT pessoa_id FROM ouro.dim_pessoa WHERE mulher AND fotografa ORDER BY pessoa_id")]
+        partes = {str(d): p for d, p in ler("SELECT decada, parte FROM painel.pnl_fotografas WHERE decada >= 1970 ORDER BY decada")}
         numeros = ler("SELECT (SELECT count(*) FROM ouro.dim_filme), count(*) FILTER (fotografa), count(*) FILTER (dirige), (SELECT min(ano) FROM ouro.dim_filme) FROM ouro.dim_pessoa")[0]
     return {
-        "pessoas": [n for _, n in pessoas], "filmes": filmes, "numeros": numeros, "parecidos": parecidos,
+        "pessoas": [n for _, n in pessoas], "filmes": filmes, "numeros": numeros, "parecidos": parecidos, "fotografas": fotografas, "partes": partes,
         "oscar": [[t, a, int(f), int(e), en] for t, a, en, f, e in oscar],
     }
 
@@ -48,11 +50,13 @@ def dados() -> dict:
 def construir() -> None:
     shutil.rmtree(SAIDA, ignore_errors=True)
     shutil.copytree(RAIZ / "site", SAIDA)
-    pagina = (SAIDA / "index.html").read_text()
-    (SAIDA / "index.html").write_text(preencher(pagina, TEXTOS["pt"], ""))
+    pagina, tudo = (SAIDA / "index.html").read_text(), dados()
+    total = tudo["numeros"][0]
+    textos = {i: {k: v.replace("{filmes}", f"{total:,}".replace(",", "." if i == "pt" else ",")) for k, v in t.items()} for i, t in TEXTOS.items()}
+    (SAIDA / "index.html").write_text(preencher(pagina, textos["pt"], ""))
     (SAIDA / "en").mkdir()
-    (SAIDA / "en/index.html").write_text(preencher(pagina, TEXTOS["en"], "../"))
-    (SAIDA / "dados.json").write_text(json.dumps(dados(), ensure_ascii=False, separators=(",", ":")))
+    (SAIDA / "en/index.html").write_text(preencher(pagina, textos["en"], "../"))
+    (SAIDA / "dados.json").write_text(json.dumps(tudo, ensure_ascii=False, separators=(",", ":")))
 
 
 if __name__ == "__main__":
