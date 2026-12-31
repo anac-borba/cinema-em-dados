@@ -39,6 +39,9 @@ models:
   - name: fotografa
     data_type: BOOLEAN
     description: Fotografou algum filme do recorte
+  - name: mulher
+    data_type: BOOLEAN
+    description: Mulher, segundo o Wikidata. Só é conferido para quem fotografa.
 - name: dim_pais
   description: Países de origem
   columns:

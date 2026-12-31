@@ -27,7 +27,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A dados transformacao/seeds
+          git add -A dados
           git diff --cached --quiet || { git commit -qm "Retrato do Wikidata de $(date -u +%d/%m/%Y)"; git push; }
           echo "versao=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   montar:

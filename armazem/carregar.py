@@ -16,6 +16,8 @@ CONTRATO = {
     "fotografia": ["filme", "pessoa", "pessoaLabel"],
     "direcao": ["filme", "pessoa", "pessoaLabel"],
     "premios": ["quem", "obra", "premio", "nome", "resultado", "ano"],
+    "titulos_ingles": ["filme_id", "titulo_en"],
+    "mulheres": ["pessoa_id"],
 }
 
 
@@ -41,7 +43,7 @@ def carregar(banco: Path = BANCO, dados: Path = RAIZ / "dados") -> dict[str, int
                     veio = f.readline().strip().split(",")
                 if veio != campos:
                     raise ContratoQuebrado(f"{tabela} em {pasta.name}: esperava {campos}, veio {veio}")
-                db.execute(f"INSERT INTO bronze.{tabela} SELECT *, ? FROM read_csv(?, header = true, all_varchar = true)", [date.fromisoformat(pasta.name), str(arquivo)])
+                db.execute(f"INSERT INTO bronze.{tabela} SELECT *, ? FROM read_csv(?, header = true, all_varchar = true, delim = ',', quote = '"', escape = '"')", [date.fromisoformat(pasta.name), str(arquivo)])
             total[tabela] = db.execute(f"SELECT count(*) FROM bronze.{tabela}").fetchone()[0]
     return total
 

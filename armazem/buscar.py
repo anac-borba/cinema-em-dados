@@ -19,7 +19,7 @@ LOTE = 300
 QUEDA = 0.05
 SERVIDOR = "https://query.wikidata.org/sparql"
 AGENTE = "cinema-em-dados (https://github.com/anac-borba/cinema-em-dados)"
-SEMENTES = RAIZ / "transformacao/seeds"
+CONSULTAS = ("filmes", "fotografia", "direcao", "premios")
 TITULOS = "SELECT ?f ?t WHERE {{ VALUES ?f {{ {lista} }} ?f rdfs:label ?t FILTER(lang(?t) = 'en') }}"
 MULHERES = "SELECT DISTINCT ?f WHERE {{ VALUES ?f {{ {lista} }} VALUES ?g {{ wd:Q6581072 wd:Q1052281 }} ?f wdt:P21 ?g }}"
 
@@ -64,9 +64,9 @@ def ler(arquivo: Path) -> Linhas:
         return list(csv.DictReader(f))
 
 
-def gravar(arquivo: Path, campos: list[str], linhas: Linhas, aspas: int = csv.QUOTE_MINIMAL) -> None:
+def gravar(arquivo: Path, campos: list[str], linhas: Linhas) -> None:
     with arquivo.open("w", newline="") as f:
-        saida = csv.DictWriter(f, campos, lineterminator="\n", extrasaction="ignore", quoting=aspas)
+        saida = csv.DictWriter(f, campos, lineterminator="\n", extrasaction="ignore")
         saida.writeheader()
         saida.writerows(sorted(linhas, key=lambda x: [x[c] for c in campos]))
 
@@ -79,17 +79,17 @@ def conferir(nome: str, novas: Linhas, antigas: Linhas) -> None:
         raise RetratoRuim(f"{nome}: vieram {len(novas)} linhas, e o retrato anterior tem {len(antigas)}")
 
 
-def atualizar(raiz: Path = RAIZ, sementes: Path = SEMENTES, perguntar: Callable[[str], Linhas] = consultar, hoje: str | None = None, pausa: float = 1) -> str:
+def atualizar(raiz: Path = RAIZ, perguntar: Callable[[str], Linhas] = consultar, hoje: str | None = None, pausa: float = 1) -> str:
     antigo = max((raiz / "dados").iterdir())
     dia = hoje or datetime.now(UTC).date().isoformat()
-    novas = {nome: perguntar((RAIZ / f"consultas/{nome}.rq").read_text()) for nome in CONTRATO}
+    novas = {nome: perguntar((RAIZ / f"consultas/{nome}.rq").read_text()) for nome in CONSULTAS}
     antigas = {nome: ler(antigo / f"{nome}.csv") for nome in CONTRATO}
+    for nome in CONSULTAS:
+        conferir(nome, novas[nome], antigas[nome])
+    novas["titulos_ingles"] = [{"filme_id": x["f"].rsplit("/", 1)[-1], "titulo_en": x["t"]} for x in em_lotes(TITULOS, codigos(novas["filmes"], "filme"), perguntar, pausa)]
+    novas["mulheres"] = [{"pessoa_id": x["f"].rsplit("/", 1)[-1]} for x in em_lotes(MULHERES, codigos(novas["fotografia"], "pessoa"), perguntar, pausa)]
     for nome in CONTRATO:
         conferir(nome, novas[nome], antigas[nome])
-    titulos = [{"filme_id": x["f"].rsplit("/", 1)[-1], "titulo_en": x["t"]} for x in em_lotes(TITULOS, codigos(novas["filmes"], "filme"), perguntar, pausa)]
-    mulheres = [{"pessoa_id": x["f"].rsplit("/", 1)[-1]} for x in em_lotes(MULHERES, codigos(novas["fotografia"], "pessoa"), perguntar, pausa)]
-    if len(titulos) < len(ler(sementes / "titulos_ingles.csv")) * (1 - QUEDA) or not mulheres:
-        raise RetratoRuim("os títulos em inglês ou as pessoas vieram pela metade")
 
     pasta = raiz / "dados" / dia
     pasta.mkdir(exist_ok=True)
@@ -97,8 +97,6 @@ def atualizar(raiz: Path = RAIZ, sementes: Path = SEMENTES, perguntar: Callable[
         gravar(pasta / f"{nome}.csv", campos, novas[nome])
     if antigo != pasta:
         shutil.rmtree(antigo)
-    gravar(sementes / "titulos_ingles.csv", ["filme_id", "titulo_en"], titulos, csv.QUOTE_ALL)
-    gravar(sementes / "mulheres.csv", ["pessoa_id"], mulheres, csv.QUOTE_ALL)
     return resumo(antigas["filmes"], novas["filmes"], antigo.name, dia)
 
 
