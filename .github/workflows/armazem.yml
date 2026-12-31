@@ -2,15 +2,42 @@ name: Armazém
 on:
   push: {branches: [main]}
   pull_request:
+  schedule:
+    - cron: '23 9 3 * *'
   workflow_dispatch:
 permissions: {contents: read}
 jobs:
+  buscar:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: {contents: write}
+    outputs: {versao: "${{ steps.guardar.outputs.versao }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Tirar um retrato novo do Wikidata
+        run: set -o pipefail; python -m armazem.buscar | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Conferir antes de guardar
+        run: ./montar.sh && python -m pytest -q
+      - name: Guardar no repositório
+        id: guardar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A dados transformacao/seeds
+          git diff --cached --quiet || { git commit -qm "Retrato do Wikidata de $(date -u +%d/%m/%Y)"; git push; }
+          echo "versao=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   montar:
+    needs: buscar
+    if: ${{ !cancelled() && needs.buscar.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
+        with: {persist-credentials: false, ref: "${{ needs.buscar.outputs.versao || github.sha }}"}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: {python-version: "3.13", cache: pip}
       - run: pip install -r requirements.txt
@@ -21,7 +48,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with: {path: _site}
   publicar:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: ${{ !cancelled() && needs.montar.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     needs: montar
     runs-on: ubuntu-latest
     permissions: {pages: write, id-token: write}
