@@ -5,7 +5,7 @@ const ondular = (b, texto) => { const s = no('span'); s.append(...[...texto].map
 const curto = (nome) => { const p = nome.split(' '); let i = p.length - 1; if (/^(Jr\.?|Sr\.?|II|III)$/.test(p[i]) && i > 1) i--; while (i > 1 && LIGA.has(p[i - 1][0].toUpperCase() + p[i - 1].slice(1))) i--; return p.slice(i).join(' '); };
 const INGLES = document.documentElement.lang === 'en';
 const T = INGLES ? {
-  filmes: (n) => plural(n, 'film', 'films'), e: 'and', modos: ['Duos', 'Oscars', 'Women', 'Path'], pausar: 'Pause', continuar: 'Resume', fechar: 'Close', nada: 'That name is not among these films.',
+  filmes: (n) => plural(n, 'film', 'films'), e: 'and', modos: ['Duos', 'Oscars', 'Women', 'Path'], pausar: 'Pause', assistir: 'Watch', continuar: 'Resume', fechar: 'Close', nada: 'That name is not among these films.',
   premios: ['Oscars for cinematography and visual effects', 'Oscar for cinematography', 'Oscar for visual effects'], areas: ['both', 'cinematography', 'effects'],
   titulos: [['Who each director ', 'filmed with most'], ['Films that won ', 'the Oscar for their images'], ['Women ', 'behind the camera'], ['From one name ', 'to another']],
   mulheres: (a, b) => [``, `${a}%`, ` of films from the 1980s had a woman as cinematographer. In the 2020s, ${b}%. Click a name to see her films.`], de: 'From', busca: 'Find a director or cinematographer',
@@ -15,7 +15,7 @@ const T = INGLES ? {
   juntos: (d, f, n) => `${d} directed and ${f} shot ${n === 1 ? 'this film' : `these ${n} films`}`, tambem: (q) => `${q} also worked with`, filme: (p, a) => `${p}, ${a} film`, dupla: 'See the duo',
   trajetoria: (q) => `Careers similar to ${q}’s`, comuns: (n) => plural(n, 'director in common', 'directors in common'),
 } : {
-  filmes: (n) => plural(n, 'filme', 'filmes'), e: 'e', modos: ['Duplas', 'Oscars', 'Mulheres', 'Caminho'], pausar: 'Pausar', continuar: 'Continuar', fechar: 'Fechar', nada: 'Esse nome não está entre os filmes daqui.',
+  filmes: (n) => plural(n, 'filme', 'filmes'), e: 'e', modos: ['Duplas', 'Oscars', 'Mulheres', 'Caminho'], pausar: 'Pausar', assistir: 'Assistir', continuar: 'Continuar', fechar: 'Fechar', nada: 'Esse nome não está entre os filmes daqui.',
   premios: ['Oscar de fotografia e de efeitos visuais', 'Oscar de fotografia', 'Oscar de efeitos visuais'], areas: ['os dois', 'fotografia', 'efeitos'],
   titulos: [['Com quem cada diretor ', 'mais filmou'], ['Filmes que ganharam ', 'o Oscar pela imagem'], ['Mulheres ', 'na direção de fotografia'], ['De um nome ', 'até o outro']],
   mulheres: (a, b) => [`Dos filmes dos anos 1980, `, `${a}%`, ` tiveram uma mulher na fotografia. Dos anos 2020, ${b}%. Clique num nome para ver os filmes dela.`], de: 'De', busca: 'Procure um diretor ou fotógrafo',
@@ -29,8 +29,9 @@ const plural = (n, um, varios) => `${n.toLocaleString(INGLES ? 'en' : 'pt-BR')} 
 
 fetch(INGLES ? '../dados.json' : 'dados.json').then((r) => r.json()).then(iniciar);
 
-function iniciar({ pessoas, filmes, oscar, parecidos, fotografas, partes }) {
+function iniciar({ pessoas, filmes, oscar, parecidos, fotografas, partes, assistir }) {
   if (INGLES) pessoas = pessoas.map((n) => n.replace('Nome não informado', 'Unnamed'));
+  const livre = new Map(Object.entries(assistir ?? {}).map(([i, e]) => [filmes[i], e]));
   const titulo = (f, en) => (INGLES && en) || f[0];
   const parcerias = new Map(), dirige = new Map(), fotografa = new Map();
   const somar = (m, a, b) => { if (!m.has(a)) m.set(a, new Map()); m.get(a).set(b, (m.get(a).get(b) ?? 0) + 1); };
@@ -152,7 +153,7 @@ function iniciar({ pessoas, filmes, oscar, parecidos, fotografas, partes }) {
     if (painel.hidden) volta = document.activeElement;
     const h = $('#quem'); h.replaceChildren(nome, ...(par ? [' ', no('em', par)] : []));
     $('#quantos').textContent = texto; $('#tambem').textContent = botoes.length ? rotulo : '';
-    $('#lista').replaceChildren(...linhas.map((f) => { const li = no('li'); li.append(no('span', f[1]), titulo(f, f[4])); return li; }));
+    $('#lista').replaceChildren(...linhas.map((f) => { const li = no('li'); li.append(no('span', f[1]), titulo(f, f[4])); if (livre.has(f)) { const a = no('a', T.assistir, 'assistir'); a.href = livre.get(f); a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `${T.assistir}: ${titulo(f, f[4])}`); li.append(' ', a); } return li; }));
     const botao = ([t, f, dica]) => { const b = ondular(no('button'), t); b.type = 'button'; b.onclick = f; if (dica) b.title = dica; return b; };
     $('#parceiros').replaceChildren(...botoes.map(botao));
     $('#trajetoria').textContent = proximos.length ? trajetoria : ''; $('#parecidos').replaceChildren(...proximos.map(botao));

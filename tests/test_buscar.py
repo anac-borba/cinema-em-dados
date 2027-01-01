@@ -18,6 +18,8 @@ def servidor(dados, mudar=lambda nome, linhas: linhas):
         pedidos = set(re.findall(r"wd:(Q\d+)", consulta))
         if "rdfs:label" in consulta:
             return [{"f": f"http://www.wikidata.org/entity/{x['filme_id']}", "t": x["titulo_en"]} for x in tabelas["titulos_ingles"] if x["filme_id"] in pedidos]
+        if "P724" in consulta:
+            return [{"f": f"http://www.wikidata.org/entity/{x['filme_id']}", "onde": x["onde"], "codigo": x["codigo"]} for x in tabelas["assistir"] if x["filme_id"] in pedidos]
         return [{"f": f"http://www.wikidata.org/entity/{x['pessoa_id']}"} for x in tabelas["mulheres"] if x["pessoa_id"] in pedidos]
     return perguntar
 

@@ -22,6 +22,8 @@ AGENTE = "cinema-em-dados (https://github.com/anac-borba/cinema-em-dados)"
 CONSULTAS = ("filmes", "fotografia", "direcao", "premios")
 TITULOS = "SELECT ?f ?t WHERE {{ VALUES ?f {{ {lista} }} ?f rdfs:label ?t FILTER(lang(?t) = 'en') }}"
 MULHERES = "SELECT DISTINCT ?f WHERE {{ VALUES ?f {{ {lista} }} VALUES ?g {{ wd:Q6581072 wd:Q1052281 }} ?f wdt:P21 ?g }}"
+ASSISTIR = """SELECT DISTINCT ?f ?onde ?codigo WHERE {{ VALUES ?f {{ {lista} }}
+  {{ ?f wdt:P10 ?v BIND('commons' AS ?onde) BIND(STRAFTER(STR(?v), 'Special:FilePath/') AS ?codigo) }} UNION {{ ?f wdt:P724 ?codigo BIND('archive' AS ?onde) }} }}"""
 
 Linhas = list[dict[str, str]]
 
@@ -73,6 +75,8 @@ def gravar(arquivo: Path, campos: list[str], linhas: Linhas) -> None:
 
 def conferir(nome: str, novas: Linhas, antigas: Linhas) -> None:
     """Uma resposta cortada pelo Wikidata chega sem erro nenhum. O tamanho é o que denuncia."""
+    if not novas and not antigas:
+        return
     if not novas or set(novas[0]) != set(CONTRATO[nome]):
         raise RetratoRuim(f"{nome}: vieram colunas diferentes ou nenhuma linha")
     if len(novas) < len(antigas) * (1 - QUEDA):
@@ -88,6 +92,7 @@ def atualizar(raiz: Path = RAIZ, perguntar: Callable[[str], Linhas] = consultar,
         conferir(nome, novas[nome], antigas[nome])
     novas["titulos_ingles"] = [{"filme_id": x["f"].rsplit("/", 1)[-1], "titulo_en": x["t"]} for x in em_lotes(TITULOS, codigos(novas["filmes"], "filme"), perguntar, pausa)]
     novas["mulheres"] = [{"pessoa_id": x["f"].rsplit("/", 1)[-1]} for x in em_lotes(MULHERES, codigos(novas["fotografia"], "pessoa"), perguntar, pausa)]
+    novas["assistir"] = [{"filme_id": x["f"].rsplit("/", 1)[-1], "onde": x["onde"], "codigo": x["codigo"]} for x in em_lotes(ASSISTIR, codigos(novas["filmes"], "filme"), perguntar, pausa)]
     for nome in CONTRATO:
         conferir(nome, novas[nome], antigas[nome])
 

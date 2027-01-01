@@ -8,4 +8,5 @@ sources:
       - {name: direcao, description: Um filme e um diretor por linha}
       - {name: premios, description: Uma indicação ou vitória declarada no filme ou na pessoa}
       - {name: titulos_ingles, description: O título em inglês de cada filme}
+      - {name: assistir, description: O código do filme completo no Internet Archive ou no Wikimedia Commons}
       - {name: mulheres, description: Mulheres entre quem fotografa}

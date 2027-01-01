@@ -18,6 +18,7 @@ CONTRATO = {
     "premios": ["quem", "obra", "premio", "nome", "resultado", "ano"],
     "titulos_ingles": ["filme_id", "titulo_en"],
     "mulheres": ["pessoa_id"],
+    "assistir": ["filme_id", "onde", "codigo"],
 }
 
 

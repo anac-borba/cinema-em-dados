@@ -1,5 +1,20 @@
 version: 2
 models:
+- name: dim_assistir
+  description: Onde ver o filme completo, só para os que já são de domínio público no Brasil e nos Estados Unidos
+  columns:
+  - name: filme_id
+    data_type: VARCHAR
+    description: Código no Wikidata
+    data_tests:
+    - unique
+    - not_null
+    - relationships: {arguments: {to: ref('dim_filme'), field: filme_id}}
+  - name: endereco
+    data_type: VARCHAR
+    description: Página do filme no Wikimedia Commons ou no Internet Archive
+    data_tests:
+    - not_null
 - name: dim_filme
   description: Filmes já lançados
   columns:

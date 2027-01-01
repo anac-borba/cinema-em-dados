@@ -29,7 +29,9 @@ def dados() -> dict:
         equipe: dict[str, dict[str, list[int]]] = {}
         for filme, pessoa, papel in ler("SELECT filme_id, pessoa_id, papel FROM ouro.ponte_credito ORDER BY ALL"):
             equipe.setdefault(filme, {"direcao": [], "fotografia": []})[papel].append(posicao[pessoa])
-        filmes = [[t, a, equipe[f]["direcao"], equipe[f]["fotografia"], *([en] if en != t else [])] for f, t, en, a in ler("SELECT filme_id, titulo, titulo_en, ano FROM ouro.dim_filme ORDER BY ano, titulo") if f in equipe]
+        filmes = [[t, a, equipe[f]["direcao"], equipe[f]["fotografia"], *([en] if en != t else [])] for f, t, en, a in ler("SELECT filme_id, titulo, titulo_en, ano FROM ouro.dim_filme ORDER BY ano, titulo, filme_id") if f in equipe]
+        posicao_filme = {f: i for i, (f,) in enumerate(x for x in ler("SELECT filme_id FROM ouro.dim_filme ORDER BY ano, titulo, filme_id") if x[0] in equipe)}
+        assistir = {posicao_filme[f]: e for f, e in ler("SELECT filme_id, endereco FROM ouro.dim_assistir ORDER BY filme_id") if f in posicao_filme}
         oscar = ler(
             """SELECT titulo, ano, titulo_en, bool_or(area = 'fotografia') AS foto, bool_or(area = 'efeitos') AS efeitos
             FROM ouro.fato_indicacao JOIN ouro.dim_premio USING (premio_id) JOIN ouro.dim_filme USING (filme_id)
@@ -42,7 +44,7 @@ def dados() -> dict:
         partes = {str(d): p for d, p in ler("SELECT decada, parte FROM painel.pnl_fotografas WHERE decada >= 1970 ORDER BY decada")}
         numeros = ler("SELECT (SELECT count(*) FROM ouro.dim_filme), count(*) FILTER (fotografa), count(*) FILTER (dirige), (SELECT min(ano) FROM ouro.dim_filme) FROM ouro.dim_pessoa")[0]
     return {
-        "pessoas": [n for _, n in pessoas], "filmes": filmes, "numeros": numeros, "parecidos": parecidos, "fotografas": fotografas, "partes": partes,
+        "pessoas": [n for _, n in pessoas], "filmes": filmes, "numeros": numeros, "parecidos": parecidos, "fotografas": fotografas, "partes": partes, "assistir": assistir,
         "oscar": [[t, a, int(f), int(e), en] for t, a, en, f, e in oscar],
     }
 
