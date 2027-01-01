@@ -1,5 +1,7 @@
 # Cinema em Dados
 
+*Read in English: [README.en.md](README.en.md)*
+
 Um armazém de dados sobre quem faz a imagem dos filmes: direção, direção de fotografia e efeitos visuais, de 1888 até hoje.
 
 São cerca de 8.500 filmes, com dados abertos do Wikidata. O resultado está em **[anac-borba.github.io/cinema-em-dados](https://anac-borba.github.io/cinema-em-dados/)**:
@@ -7,7 +9,6 @@ São cerca de 8.500 filmes, com dados abertos do Wikidata. O resultado está em 
 - **Duplas:** cada diretor ao lado de quem mais fotografou seus filmes. Um clique mostra os filmes, e a busca aceita qualquer nome do armazém.
 - **Trajetórias parecidas:** ao abrir uma dupla, quem teve uma carreira próxima da do fotógrafo, pelos diretores, países e décadas em comum. Sven Nykvist leva a Gunnar Fischer, que também fotografou para Bergman.
 - **Oscars:** os filmes premiados por fotografia ou efeitos visuais, com destaque para os que levaram os dois.
-
 - **Mulheres:** quem são as diretoras de fotografia, e a parte dos filmes que elas fizeram. Dos anos 1980 para os anos 2020, foi de 0,5% para 6,7%.
 - **Caminho:** o menor caminho entre dois nomes, por filmes em comum. De Ingmar Bergman a Greta Gerwig são quatro filmes.
 
